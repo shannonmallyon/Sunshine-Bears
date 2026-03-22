@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunshine Bears — Penalty Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF3E0;
+    --cream-dark: #F0E6C8;
+    --teal: #00B4A6;
+    --teal-dark: #008C81;
+    --teal-light: #5DDDD5;
+    --pink: #FF4F87;
+    --pink-light: #FF85AD;
+    --charcoal: #2A2A2A;
+    --muted: rgba(42,42,42,0.4);
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–cream);
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+padding: 0 0 80px;
+background-image:
+radial-gradient(ellipse 70% 50% at 80% 0%, rgba(0,180,166,0.12) 0%, transparent 60%),
+radial-gradient(ellipse 50% 40% at 10% 100%, rgba(255,79,135,0.1) 0%, transparent 55%),
+repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(0,180,166,0.04) 60px, rgba(0,180,166,0.04) 61px);
+}
+
+/* HEADER */
+.header {
+text-align: center;
+padding: 48px 24px 32px;
+position: relative;
+}
+.header::after {
+content: ‘’;
+display: block;
+width: 100%;
+height: 2px;
+background: linear-gradient(90deg, transparent, var(–teal), var(–pink), transparent);
+margin-top: 32px;
+opacity: 0.4;
+}
+.badge {
+display: inline-block;
+background: linear-gradient(90deg, var(–teal), var(–pink));
+color: #fff;
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 11px;
+letter-spacing: 3px;
+padding: 5px 16px;
+border-radius: 2px;
+margin-bottom: 14px;
+}
+h1 {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: clamp(52px, 10vw, 96px);
+color: var(–charcoal);
+line-height: 0.9;
+letter-spacing: 2px;
+}
+h1 span { color: var(–teal); display: block; }
+.subtitle {
+color: var(–muted);
+font-size: 13px;
+letter-spacing: 1px;
+margin-top: 12px;
+font-weight: 300;
+}
+
+/* SECTION WRAPPERS */
+.section {
+max-width: 860px;
+margin: 20px auto 0;
+padding: 0 24px;
+}
+
+/* PANEL (card) */
+.panel {
+background: #fff;
+border-radius: 12px;
+border: 1px solid rgba(0,180,166,0.15);
+box-shadow: 0 2px 12px rgba(0,180,166,0.07);
+overflow: hidden;
+}
+.panel-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 14px 20px;
+cursor: pointer;
+user-select: none;
+border-bottom: 1px solid transparent;
+background: rgba(0,180,166,0.03);
+transition: background 0.2s;
+}
+.panel-header:hover { background: rgba(0,180,166,0.07); }
+.panel.open .panel-header { border-bottom-color: rgba(0,180,166,0.1); }
+.panel-title {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 18px;
+letter-spacing: 1px;
+color: var(–charcoal);
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.panel-arrow {
+color: var(–teal);
+font-size: 18px;
+transition: transform 0.25s ease;
+}
+.panel.open .panel-arrow { transform: rotate(180deg); }
+.panel-body {
+display: none;
+padding: 20px;
+}
+.panel.open .panel-body { display: block; }
+
+/* ACTIONS ROW */
+.actions {
+display: flex;
+gap: 10px;
+justify-content: flex-end;
+flex-wrap: wrap;
+margin-bottom: 0;
+}
+
+/* BUTTONS */
+.btn {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 14px;
+letter-spacing: 1.5px;
+padding: 9px 20px;
+border-radius: 6px;
+cursor: pointer;
+border: none;
+transition: opacity 0.2s, transform 0.15s;
+white-space: nowrap;
+}
+.btn:hover { opacity: 0.85; transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-teal { background: linear-gradient(90deg, var(–teal), var(–teal-dark)); color: #fff; }
+.btn-pink { background: linear-gradient(90deg, var(–pink), var(–pink-light)); color: #fff; }
+.btn-outline-pink { background: rgba(255,79,135,0.08); color: var(–pink); border: 1px solid rgba(255,79,135,0.3); }
+.btn-outline-teal { background: rgba(0,180,166,0.08); color: var(–teal-dark); border: 1px solid rgba(0,180,166,0.3); }
+.btn-sm { font-size: 12px; padding: 6px 14px; }
+
+/* TEXT INPUTS */
+.field {
+width: 100%;
+padding: 11px 14px;
+background: var(–cream);
+border: 1.5px solid rgba(0,180,166,0.25);
+border-radius: 8px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+color: var(–charcoal);
+outline: none;
+transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field:focus { border-color: var(–teal); box-shadow: 0 0 0 3px rgba(0,180,166,0.1); }
+.field::placeholder { color: rgba(42,42,42,0.3); }
+
+/* ADD PLAYER */
+.add-row {
+display: flex;
+gap: 10px;
+align-items: center;
+}
+.add-row .field { flex: 1; }
+
+/* BULK UPDATE */
+.bulk-textarea {
+width: 100%;
+min-height: 130px;
+padding: 12px 14px;
+background: var(–cream);
+border: 1.5px solid rgba(0,180,166,0.25);
+border-radius: 8px;
+font-family: ‘Courier New’, monospace;
+font-size: 14px;
+color: var(–charcoal);
+outline: none;
+resize: vertical;
+transition: border-color 0.2s, box-shadow 0.2s;
+line-height: 1.7;
+}
+.bulk-textarea:focus { border-color: var(–pink); box-shadow: 0 0 0 3px rgba(255,79,135,0.1); }
+.bulk-hint {
+font-size: 12px;
+color: var(–muted);
+margin-top: 8px;
+line-height: 1.6;
+}
+.bulk-hint code {
+background: rgba(0,180,166,0.1);
+color: var(–teal-dark);
+padding: 1px 5px;
+border-radius: 3px;
+font-size: 11px;
+}
+.bulk-actions { margin-top: 14px; display: flex; gap: 10px; }
+
+/* BULK RESULTS */
+.bulk-results {
+margin-top: 14px;
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+.bulk-result-row {
+display: flex;
+align-items: center;
+gap: 10px;
+font-size: 13px;
+padding: 7px 12px;
+border-radius: 6px;
+background: rgba(0,180,166,0.06);
+border: 1px solid rgba(0,180,166,0.12);
+}
+.bulk-result-row.err {
+background: rgba(255,79,135,0.06);
+border-color: rgba(255,79,135,0.15);
+}
+.bulk-result-row .bname { font-weight: 600; color: var(–charcoal); flex: 1; }
+.bulk-result-row.err .bname { color: var(–pink); }
+.bulk-result-row .bdelta { font-family: ‘Bebas Neue’, sans-serif; font-size: 17px; color: var(–teal); }
+.bulk-result-row.err .bdelta { color: var(–pink); }
+.bulk-result-row .bmsg { font-size: 12px; color: var(–muted); }
+.bulk-result-row.err .bmsg { color: var(–pink); opacity: 0.8; }
+
+/* SEARCH */
+.search-wrap {
+position: relative;
+margin-bottom: 16px;
+}
+.search-icon {
+position: absolute;
+left: 14px;
+top: 50%;
+transform: translateY(-50%);
+font-size: 15px;
+pointer-events: none;
+}
+.search-input {
+width: 100%;
+padding: 12px 40px 12px 42px;
+background: #fff;
+border: 2px solid rgba(0,180,166,0.2);
+border-radius: 10px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 15px;
+color: var(–charcoal);
+outline: none;
+transition: border-color 0.2s, box-shadow 0.2s;
+box-shadow: 0 2px 8px rgba(0,180,166,0.06);
+}
+.search-input::placeholder { color: rgba(42,42,42,0.3); }
+.search-input:focus { border-color: var(–teal); box-shadow: 0 0 0 3px rgba(0,180,166,0.1); }
+.search-clear {
+position: absolute;
+right: 12px;
+top: 50%;
+transform: translateY(-50%);
+background: none;
+border: none;
+color: var(–muted);
+font-size: 20px;
+cursor: pointer;
+padding: 4px;
+line-height: 1;
+display: none;
+}
+.search-clear:hover { color: var(–pink); }
+
+/* PODIUM */
+.podium {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 12px;
+margin-bottom: 20px;
+animation: fadeUp 0.5s ease both;
+}
+.pod {
+background: #fff;
+border-radius: 10px;
+padding: 20px 16px 16px;
+text-align: center;
+position: relative;
+overflow: hidden;
+box-shadow: 0 4px 20px rgba(0,180,166,0.1);
+transition: transform 0.2s;
+}
+.pod:hover { transform: translateY(-3px); }
+.pod::before {
+content: ‘’;
+position: absolute;
+inset: 0;
+opacity: 0.05;
+background: linear-gradient(135deg, var(–teal) 0%, transparent 60%);
+}
+.pod.first { border: 2px solid var(–pink); background: linear-gradient(160deg, #fff5f8, #fff); }
+.pod.second { border: 2px solid rgba(0,180,166,0.5); }
+.pod.third { border: 2px solid rgba(0,180,166,0.25); }
+.pod-rank {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 42px;
+line-height: 1;
+color: var(–pink);
+opacity: 0.15;
+position: absolute;
+top: 8px; right: 12px;
+}
+.pod.second .pod-rank { color: var(–teal); }
+.pod.third .pod-rank { color: var(–teal); opacity: 0.1; }
+.pod-medal { font-size: 26px; margin-bottom: 6px; }
+.pod-name { font-weight: 700; font-size: 15px; color: var(–charcoal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pod-pts { font-family: ‘Bebas Neue’, sans-serif; font-size: 32px; color: var(–pink); line-height: 1.1; margin-top: 4px; }
+.pod.second .pod-pts { color: var(–teal); }
+.pod.third .pod-pts { color: var(–teal-dark); }
+.pod-pts-label { font-size: 10px; color: var(–muted); letter-spacing: 2px; text-transform: uppercase; }
+
+/* PLAYER LIST */
+.player-list {
+display: flex;
+flex-direction: column;
+gap: 6px;
+animation: fadeUp 0.6s ease 0.1s both;
+}
+.player-row {
+display: grid;
+grid-template-columns: 44px 1fr auto 120px;
+align-items: center;
+gap: 12px;
+background: #fff;
+border: 1px solid rgba(0,180,166,0.12);
+border-radius: 8px;
+padding: 12px 16px;
+transition: border-color 0.2s, box-shadow 0.2s;
+box-shadow: 0 2px 8px rgba(0,180,166,0.04);
+}
+.player-row:hover { border-color: var(–teal); box-shadow: 0 4px 16px rgba(0,180,166,0.12); }
+.player-row.hidden { display: none; }
+.player-row.flash-green { animation: flashGreen 0.8s ease; }
+.player-row.flash-red   { animation: flashRed 0.8s ease; }
+
+@keyframes flashGreen {
+0%,100% { background:#fff; }
+40%      { background:rgba(0,180,166,0.12); border-color:var(–teal); }
+}
+@keyframes flashRed {
+0%,100% { background:#fff; }
+40%      { background:rgba(255,79,135,0.1); border-color:var(–pink); }
+}
+
+.rank { font-family:‘Bebas Neue’,sans-serif; font-size:20px; color:rgba(42,42,42,0.2); text-align:center; }
+.player-name { font-weight:500; color:var(–charcoal); font-size:15px; }
+.points-display { font-family:‘Bebas Neue’,sans-serif; font-size:26px; color:var(–pink); text-align:right; min-width:50px; }
+.points-display.zero { color:rgba(42,42,42,0.15); }
+
+.pts-editor { display:flex; align-items:center; gap:6px; justify-content:flex-end; }
+.pts-editor button {
+background:rgba(0,180,166,0.1);
+border:1px solid rgba(0,180,166,0.3);
+color:var(–teal-dark);
+width:28px; height:28px;
+border-radius:6px;
+font-size:16px;
+cursor:pointer;
+display:flex; align-items:center; justify-content:center;
+transition:background 0.15s;
+font-family:‘DM Sans’,sans-serif;
+flex-shrink:0;
+}
+.pts-editor button:hover { background:rgba(0,180,166,0.25); }
+.pts-input {
+width:52px;
+background:var(–cream);
+border:1px solid rgba(0,180,166,0.35);
+color:var(–pink);
+font-family:‘Bebas Neue’,sans-serif;
+font-size:20px;
+text-align:center;
+border-radius:6px;
+padding:3px 4px;
+outline:none;
+}
+.pts-input:focus { border-color:var(–pink); }
+
+.bar-bg { height:3px; background:rgba(0,180,166,0.1); border-radius:3px; overflow:hidden; flex:1; }
+.bar-fill { height:100%; background:linear-gradient(90deg,var(–teal-light),var(–pink)); border-radius:3px; transition:width 0.4s ease; }
+
+.no-results { text-align:center; padding:40px 0; color:var(–muted); font-size:14px; display:none; }
+
+/* SAVE STATUS */
+.save-status { text-align:center; font-size:12px; color:var(–muted); margin-top:12px; letter-spacing:0.5px; min-height:18px; }
+.save-status.saved   { color:var(–teal-dark); }
+.save-status.saving  { color:var(–teal); }
+.save-status.error   { color:var(–pink); }
+
+/* TOAST */
+.toast {
+position:fixed;
+bottom:28px; left:50%;
+transform:translateX(-50%) translateY(80px);
+background:linear-gradient(90deg,var(–teal),var(–pink));
+color:#fff;
+font-family:‘Bebas Neue’,sans-serif;
+font-size:16px;
+letter-spacing:1px;
+padding:12px 28px;
+border-radius:50px;
+transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+pointer-events:none;
+z-index:999;
+white-space:nowrap;
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+@keyframes fadeUp {
+from { opacity:0; transform:translateY(20px); }
+to   { opacity:1; transform:translateY(0); }
+}
+
+@media (max-width:540px) {
+.player-row { grid-template-columns:36px 1fr auto 100px; gap:8px; }
+.pts-editor button { width:24px; height:24px; font-size:14px; }
+.pts-input { width:44px; font-size:18px; }
+h1 { font-size:52px; }
+.add-row { flex-wrap:wrap; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">🐻 SUNSHINE BEARS 🐻</div>
+  <h1>PENALTY<span>TRACKER</span></h1>
+  <div class="subtitle">Season 2026 &nbsp;·&nbsp; Updated Weekly</div>
+</div>
+
+<!-- TOP ACTIONS -->
+
+<div class="section">
+  <div class="actions">
+    <button class="btn btn-outline-pink" onclick="resetAll()">Reset All Points</button>
+    <button class="btn btn-teal" onclick="sortAndRender()">↓ Sort by Points</button>
+  </div>
+</div>
+
+<!-- ADD PLAYER PANEL -->
+
+<div class="section">
+  <div class="panel" id="panelAdd">
+    <div class="panel-header" onclick="togglePanel('panelAdd')">
+      <div class="panel-title">➕ &nbsp;Add Player</div>
+      <div class="panel-arrow">▾</div>
+    </div>
+    <div class="panel-body">
+      <div class="add-row">
+        <input class="field" id="addName" type="text" placeholder="Player name…"
+          onkeydown="if(event.key==='Enter') addPlayer()" />
+        <button class="btn btn-pink" onclick="addPlayer()">Add Player</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BULK UPDATE PANEL -->
+
+<div class="section">
+  <div class="panel" id="panelBulk">
+    <div class="panel-header" onclick="togglePanel('panelBulk')">
+      <div class="panel-title">⚡ &nbsp;Bulk Points Update</div>
+      <div class="panel-arrow">▾</div>
+    </div>
+    <div class="panel-body">
+      <textarea class="bulk-textarea" id="bulkInput"
+        placeholder="Andy +2&#10;Riley -1&#10;Faith +3&#10;Tash -2&#10;Minh D +1"></textarea>
+      <div class="bulk-hint">
+        One player per line &mdash; use <code>Name +N</code> to add or <code>Name -N</code> to deduct.<br>
+        Names are matched case-insensitively. Partial names work (e.g. <code>Minh D +1</code>).
+      </div>
+      <div class="bulk-actions">
+        <button class="btn btn-pink" onclick="processBulk()">⚡ Apply Changes</button>
+        <button class="btn btn-outline-teal btn-sm" onclick="clearBulk()">Clear</button>
+      </div>
+      <div class="bulk-results" id="bulkResults"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+
+<div class="section" style="margin-top:24px;">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="searchInput" type="text"
+      placeholder="Search player…" oninput="filterPlayers(this.value)" />
+    <button class="search-clear" id="searchClear" onclick="clearSearch()">×</button>
+  </div>
+  <div class="podium" id="podium"></div>
+  <div class="player-list" id="playerList"></div>
+  <div class="no-results" id="noResults">No players found 🐻</div>
+  <div class="save-status" id="saveStatus"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────
+const STORAGE_KEY = 'sb_penalty_tracker_v2';
+
+const INITIAL_PLAYERS = [
+  "Andy","Bonnie","Damian","Riley","Hang","Hao","Faith","Ket","Mike",
+  "Minh D","Tash","Nathan","Nhi","Ngoc","Phil","Quoc","Vince","Vincent",
+  "Omar","Dom C","Johnson","Austin","Justin","Bea","Jess","Hieu","Jen",
+  "Quyen","Dev","May","Ivy","Caz","Danh","Dom L","Max","DSJ","Michael Y",
+  "Daniel","Quan","Minh T","Annie","Khoa","Trang","David Ha","Jack","Suze",
+  "Michael Vo","Lucas","Shan"
+];
+
+// ── State ─────────────────────────────────────────────────────
+let players = loadFromLocalStorage();
+
+function loadFromLocalStorage() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  return INITIAL_PLAYERS.map(name => ({ name, pts: 0 }));
+}
+
+// Also try Claude artifact persistent storage on load
+async function tryArtifactLoad() {
+  if (!window.storage) return;
+  try {
+    const result = await window.storage.get(STORAGE_KEY);
+    if (result && result.value) {
+      const parsed = JSON.parse(result.value);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        players = parsed;
+        render();
+        setStatus('saved');
+      }
+    }
+  } catch(e) { /* key not found, use localStorage data */ }
+}
+
+async function saveData() {
+  setStatus('saving');
+  try {
+    const json = JSON.stringify(players);
+    // Always save to localStorage (works in any browser)
+    localStorage.setItem(STORAGE_KEY, json);
+    // Also save to Claude artifact storage if available (persists across devices)
+    if (window.storage) {
+      await window.storage.set(STORAGE_KEY, json);
+    }
+    setStatus('saved');
+  } catch(e) {
+    setStatus('error');
+  }
+}
+
+function setStatus(state) {
+  const el = document.getElementById('saveStatus');
+  if (!el) return;
+  el.className = 'save-status ' + state;
+  if (state === 'saving') el.textContent = '💾 Saving…';
+  else if (state === 'saved') el.textContent = '✓ Data saved — persists each week';
+  else el.textContent = '⚠ Save failed — data may not persist across sessions';
+}
+
+// ── Panel ─────────────────────────────────────────────────────
+function togglePanel(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ── Helpers ───────────────────────────────────────────────────
+function getMax() {
+  return Math.max(...players.map(p => p.pts), 1);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ── Add Player ────────────────────────────────────────────────
+function addPlayer() {
+  const input = document.getElementById('addName');
+  const name = input.value.trim();
+  if (!name) { input.focus(); return; }
+  const exists = players.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (exists) { showToast(`${name} already exists!`); input.select(); return; }
+  players.push({ name, pts: 0 });
+  saveData();
+  render();
+  input.value = '';
+  input.focus();
+  showToast(`🐻 ${name} added to the roster!`);
+}
+
+// ── Points ────────────────────────────────────────────────────
+function changePoints(idx, delta) {
+  players[idx].pts = Math.max(0, players[idx].pts + delta);
+  saveData();
+  renderPodium();
+  updateRow(idx);
+}
+
+function setPoints(idx, val) {
+  const n = parseInt(val);
+  if (!isNaN(n) && n >= 0) {
+    players[idx].pts = n;
+    saveData();
+    renderPodium();
+  }
+}
+
+function resetAll() {
+  if (!confirm('Reset ALL points to 0? This cannot be undone.')) return;
+  players.forEach(p => p.pts = 0);
+  saveData();
+  render();
+  showToast('All points reset to 0!');
+}
+
+function sortAndRender() {
+  players.sort((a,b) => b.pts - a.pts || a.name.localeCompare(b.name));
+  saveData();
+  render();
+  showToast('Sorted by points!');
+}
+
+// ── Bulk Update ───────────────────────────────────────────────
+function processBulk() {
+  const raw = document.getElementById('bulkInput').value;
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return;
+
+  const results = [];
+
+  lines.forEach(line => {
+    // Match "Name +N" or "Name -N" (name can have spaces)
+    const m = line.match(/^(.+?)\s*([+\-]\s*\d+)\s*$/);
+    if (!m) {
+      results.push({ ok: false, name: line, msg: 'Cannot parse — use "Name +N" or "Name -N"' });
+      return;
+    }
+    const inputName = m[1].trim();
+    const delta = parseInt(m[2].replace(/\s/g,''));
+
+    // Exact match (case-insensitive)
+    let idx = players.findIndex(p => p.name.toLowerCase() === inputName.toLowerCase());
+
+    if (idx === -1) {
+      // Partial match
+      const matches = players
+        .map((p,i) => ({ p, i }))
+        .filter(({ p }) => p.name.toLowerCase().includes(inputName.toLowerCase()));
+
+      if (matches.length === 1) {
+        idx = matches[0].i;
+      } else if (matches.length > 1) {
+        results.push({ ok: false, name: inputName, msg: `Ambiguous — matches: ${matches.map(m=>m.p.name).join(', ')}` });
+        return;
+      } else {
+        results.push({ ok: false, name: inputName, msg: 'Player not found' });
+        return;
+      }
+    }
+
+    players[idx].pts = Math.max(0, players[idx].pts + delta);
+    results.push({ ok: true, name: players[idx].name, delta, newPts: players[idx].pts, idx });
+  });
+
+  const successCount = results.filter(r => r.ok).length;
+
+  if (successCount > 0) {
+    saveData();
+    render();
+    // Flash rows
+    setTimeout(() => {
+      results.filter(r => r.ok).forEach(r => {
+        const row = document.querySelector(`[data-idx="${r.idx}"]`);
+        if (!row) return;
+        row.classList.remove('flash-green','flash-red');
+        void row.offsetWidth;
+        row.classList.add(r.delta >= 0 ? 'flash-green' : 'flash-red');
+      });
+    }, 50);
+  }
+
+  // Render results
+  document.getElementById('bulkResults').innerHTML = results.map(r => {
+    if (r.ok) {
+      const sign = r.delta >= 0 ? '+' : '';
+      return `<div class="bulk-result-row">
+        <span class="bname">${r.name}</span>
+        <span class="bdelta">${sign}${r.delta}</span>
+        <span class="bmsg">→ ${r.newPts} pts total</span>
+      </div>`;
+    }
+    return `<div class="bulk-result-row err">
+      <span class="bname">${r.name}</span>
+      <span class="bdelta">✗</span>
+      <span class="bmsg">${r.msg}</span>
+    </div>`;
+  }).join('');
+
+  showToast(`⚡ Updated ${successCount} player${successCount !== 1 ? 's' : ''}!`);
+}
+
+function clearBulk() {
+  document.getElementById('bulkInput').value = '';
+  document.getElementById('bulkResults').innerHTML = '';
+}
+
+// ── Search ────────────────────────────────────────────────────
+function filterPlayers(query) {
+  const q = query.trim().toLowerCase();
+  const rows = document.querySelectorAll('.player-row');
+  document.getElementById('searchClear').style.display = q ? 'block' : 'none';
+  let visible = 0;
+  rows.forEach(row => {
+    const name = row.querySelector('.player-name').textContent.toLowerCase();
+    const show = !q || name.includes(q);
+    row.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+}
+
+function clearSearch() {
+  const inp = document.getElementById('searchInput');
+  inp.value = '';
+  inp.focus();
+  filterPlayers('');
+}
+
+// ── Render ────────────────────────────────────────────────────
+function renderPodium() {
+  const sorted = [...players].sort((a,b) => b.pts - a.pts);
+  const top = sorted.slice(0,3);
+  const medals = ['🥇','🥈','🥉'];
+  const cls = ['first','second','third'];
+  document.getElementById('podium').innerHTML = top.map((p,i) => `
+    <div class="pod ${cls[i]}">
+      <div class="pod-rank">${i+1}</div>
+      <div class="pod-medal">${medals[i]}</div>
+      <div class="pod-name">${p.name}</div>
+      <div class="pod-pts">${p.pts}</div>
+      <div class="pod-pts-label">points</div>
+    </div>`).join('');
+}
+
+function updateRow(idx) {
+  const row = document.querySelector(`[data-idx="${idx}"]`);
+  if (!row) return;
+  const p = players[idx];
+  const disp = row.querySelector('.points-display');
+  if (disp) {
+    disp.textContent = p.pts;
+    disp.className = 'points-display' + (p.pts === 0 ? ' zero' : '');
+  }
+  const inp = row.querySelector('.pts-input');
+  if (inp && document.activeElement !== inp) inp.value = p.pts;
+  const bar = row.querySelector('.bar-fill');
+  if (bar) bar.style.width = `${Math.round((p.pts / getMax()) * 100)}%`;
+}
+
+function render() {
+  renderPodium();
+  const maxPts = getMax();
+  const ranked = players
+    .map((p,idx) => ({ ...p, idx }))
+    .sort((a,b) => b.pts - a.pts || a.name.localeCompare(b.name));
+
+  document.getElementById('playerList').innerHTML = ranked.map((p, rank) => {
+    const pct = maxPts > 0 ? Math.round((p.pts / maxPts) * 100) : 0;
+    return `
+    <div class="player-row" data-idx="${p.idx}">
+      <div class="rank">${rank + 1}</div>
+      <div>
+        <div class="player-name">${p.name}</div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="points-display ${p.pts === 0 ? 'zero' : ''}">${p.pts}</div>
+      <div class="pts-editor">
+        <button onclick="changePoints(${p.idx},-1)">−</button>
+        <input class="pts-input" type="number" min="0" value="${p.pts}"
+          onchange="setPoints(${p.idx},this.value)"
+          oninput="setPoints(${p.idx},this.value)" />
+        <button onclick="changePoints(${p.idx},1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const q = document.getElementById('searchInput').value;
+  if (q) filterPlayers(q);
+}
+
+// ── Init ──────────────────────────────────────────────────────
+render();
+tryArtifactLoad();
+</script>
+
+</body>
+</html>
